@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D12 do Castelo — Tarot de Arquétipos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #e9e6dd;
+        --bg-deep: #ddd8ca;
+        --ink: #26222e;
+        --muted: #5d5747;
+        --gold: #8f6f1f;
+        --gold-soft: #b08d2e;
+        --panel: #f6f3ea;
+        --panel-edge: #c8bb96;
+        --die-a: #2e3247;
+        --die-b: #1b1e2c;
+        --die-num: #e9c766;
+        --shadow: rgba(38, 30, 10, .28);
+        --cardback-a: #232742;
+        --cardback-b: #12141f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0c13;
+          --bg-deep: #06070b;
+          --ink: #ede4cd;
+          --muted: #a99e83;
+          --gold: #c9a227;
+          --gold-soft: #e2c268;
+          --panel: #141726;
+          --panel-edge: #4a4433;
+          --die-a: #343a55;
+          --die-b: #171a28;
+          --die-num: #f0d47a;
+          --shadow: rgba(0, 0, 0, .55);
+          --cardback-a: #262b47;
+          --cardback-b: #0e1019;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Spectral", Georgia, serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 60% at 50% -10%, var(--bg-deep), transparent 60%),
+          var(--bg);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 1.4rem 1.1rem 3rem; }
+
+      header { text-align: center; margin-bottom: .4rem; }
+      .dateline {
+        font-size: .82rem; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--muted); margin: 0 0 .35rem;
+      }
+      h1 {
+        font-family: "Cormorant Garamond", serif; font-weight: 700;
+        font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.02; margin: 0;
+      }
+      h1 .gold { color: var(--gold); }
+      .sub {
+        margin: .55rem auto 0; max-width: 34rem; color: var(--muted);
+        font-size: 1rem; line-height: 1.5;
+      }
+      .rule {
+        display: flex; align-items: center; gap: .8rem; justify-content: center;
+        margin: 1.1rem auto .4rem; max-width: 420px; color: var(--gold);
+      }
+      .rule::before, .rule::after {
+        content: ""; height: 1px; flex: 1;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .rule span { font-size: .9rem; }
+
+      .stage {
+        display: grid; gap: 2rem; align-items: start; justify-items: center;
+        margin-top: 1.2rem;
+      }
+      @media (min-width: 820px) {
+        .stage { grid-template-columns: 340px 1fr; justify-items: stretch; }
+      }
+
+      /* ---------- Dado ---------- */
+      .dice-col { text-align: center; width: 100%; max-width: 340px; }
+      .die-stage { perspective: 700px; padding: .6rem 0 .2rem; }
+      .die-wrap {
+        width: 218px; height: 218px; margin: 0 auto;
+        filter: drop-shadow(0 18px 22px var(--shadow));
+        transform-origin: 50% 60%;
+      }
+      .die-wrap.rolling { animation: tumble 1.7s cubic-bezier(.25,.7,.3,1) both; }
+      .die-wrap.settled { animation: settle .45s ease-out both; }
+      @keyframes tumble {
+        0%   { transform: rotate(0deg) translateY(0) scale(1); }
+        12%  { transform: rotate(95deg) translateY(-46px) scale(1.06); }
+        28%  { transform: rotate(210deg) translateY(6px) scale(.96); }
+        44%  { transform: rotate(330deg) translateY(-38px) scale(1.05) rotateX(18deg); }
+        60%  { transform: rotate(470deg) translateY(4px) scale(.97); }
+        76%  { transform: rotate(590deg) translateY(-20px) scale(1.03); }
+        90%  { transform: rotate(690deg) translateY(0) scale(1); }
+        100% { transform: rotate(720deg) translateY(0) scale(1); }
+      }
+      @keyframes settle {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.07); }
+        100% { transform: scale(1); }
+      }
+      .die-face-label {
+        min-height: 1.6rem; margin: .7rem 0 0;
+        font-family: "Cormorant Garamond", serif; font-size: 1.25rem; font-weight: 600;
+        color: var(--gold); letter-spacing: .04em;
+      }
+      .roll-btn {
+        margin-top: .9rem; width: 100%; min-height: 3.4rem;
+        font-family: "Cormorant Garamond", serif; font-size: 1.35rem; font-weight: 700;
+        letter-spacing: .06em; cursor: pointer;
+        color: #17130a; background: linear-gradient(180deg, #ecd27c, #c9a227 55%, #a37f1c);
+        border: 1px solid #7c5f14; border-radius: 10px;
+        box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .roll-btn:hover { filter: brightness(1.06); }
+      .roll-btn:active { transform: translateY(2px); }
+      .roll-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+      .dice-note { color: var(--muted); font-size: .9rem; line-height: 1.5; margin: .9rem auto 0; max-width: 17rem; }
+
+      .history { margin-top: 1.4rem; text-align: left; }
+      .history h2 {
+        font-family: "Cormorant Garamond", serif; font-size: 1.05rem; font-weight: 600;
+        letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem;
+      }
+      .history-list { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .history-empty { color: var(--muted); font-size: .92rem; font-style: italic; }
+      .chip {
+        font-family: "Spectral", serif; font-size: .88rem; cursor: pointer;
+        padding: .35rem .7rem; min-height: 2.25rem; border-radius: 999px;
+        color: var(--ink); background: var(--panel); border: 1px solid var(--panel-edge);
+      }
+      .chip:hover { border-color: var(--gold); }
+      .chip .rn { color: var(--gold); font-weight: 600; margin-right: .3rem; }
+
+      /* ---------- Carta ---------- */
+      .card-col { width: 100%; display: flex; flex-direction: column; align-items: center; }
+      .card-hint {
+        min-height: 1.5rem; margin: 0 0 .7rem; text-align: center;
+        color: var(--muted); font-size: .95rem; font-style: italic;
+      }
+      .card-scene { perspective: 1400px; width: min(80vw, 330px); }
+      .tarot-card {
+        position: relative; width: 100%; aspect-ratio: 2 / 3; padding: 0;
+        background: none; border: none; cursor: pointer; display: block;
+        font: inherit; color: inherit; text-align: left;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tarot-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 14px; }
+      .card-inner {
+        position: absolute; inset: 0;
+        transform-style: preserve-3d;
+        transition: transform .85s cubic-bezier(.3,.65,.3,1);
+      }
+      .tarot-card.flipped .card-inner { transform: rotateY(180deg); }
+      .tarot-card.dealing .card-inner { animation: deal .8s cubic-bezier(.2,.7,.3,1) backwards; }
+      @keyframes deal {
+        0% { transform: rotateY(88deg) translateY(26px) scale(.94); opacity: 0; }
+        60% { opacity: 1; }
+        100% { transform: rotateY(0deg) translateY(0) scale(1); opacity: 1; }
+      }
+      .face {
+        position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        box-shadow: 0 22px 44px var(--shadow);
+        border: 1px solid var(--gold);
+      }
+      .face.front { background: var(--cardback-b); }
+      .face.front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .front-bar {
+        position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem .95rem .8rem;
+        background: linear-gradient(180deg, transparent, rgba(5,6,10,.88) 55%);
+        color: #f3ead2; display: flex; align-items: baseline; gap: .6rem;
+      }
+      .front-bar .rn {
+        font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.7rem;
+        color: var(--die-num); line-height: 1; white-space: nowrap;
+      }
+      .front-bar .nm {
+        font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 1.45rem; line-height: 1.05;
+      }
+      .front-bar .lc { display: block; font-family: "Spectral", serif; font-size: .78rem; color: #cfc39f; margin-top: .15rem; }
+
+      /* Verso-placeholder (antes do sorteio) */
+      .face.cardback {
+        background:
+          radial-gradient(90% 70% at 50% 30%, var(--cardback-a), var(--cardback-b));
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: .9rem; color: #d9c98f; padding: 1.4rem; text-align: center;
+      }
+      .cardback .frame {
+        position: absolute; inset: 12px; border: 1px solid rgba(201,162,39,.65); border-radius: 8px;
+        pointer-events: none;
+      }
+      .cardback .frame::after {
+        content: ""; position: absolute; inset: 6px; border: 1px solid rgba(201,162,39,.3); border-radius: 5px;
+      }
+      .cardback .glyph { color: var(--gold-soft); }
+      .cardback p { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
+      .cardback small { font-family: "Spectral", serif; font-size: .85rem; color: #a99e83; font-style: italic; }
+
+      /* Verso com a leitura */
+      .face.back {
+        transform: rotateY(180deg);
+        background: var(--panel);
+        display: flex; flex-direction: column;
+      }
+      .back-scroll { overflow-y: auto; padding: 1.05rem 1.05rem 1.2rem; flex: 1; overscroll-behavior: contain; }
+      .back-head { border-bottom: 1px solid var(--panel-edge); padding-bottom: .7rem; margin-bottom: .8rem; }
+      .back-head .rn-name {
+        font-family: "Cormorant Garamond", serif; font-weight: 700;
+        font-size: 1.65rem; line-height: 1.1; margin: 0;
+      }
+      .back-head .rn-name .rn { color: var(--gold); margin-right: .45rem; }
+      .back-head .fig { margin: .3rem 0 0; font-style: italic; color: var(--muted); font-size: .9rem; }
+      .back-head .local { margin: .45rem 0 0; font-size: .9rem; line-height: 1.45; }
+      .back-head .local strong { color: var(--gold); font-weight: 600; }
+      .sec { margin-bottom: .85rem; }
+      .sec h3 {
+        font-family: "Cormorant Garamond", serif; font-size: 1.02rem; font-weight: 700;
+        letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin: 0 0 .3rem;
+        display: flex; align-items: center; gap: .5rem;
+      }
+      .sec h3::after { content: ""; flex: 1; height: 1px; background: var(--panel-edge); }
+      .sec p { margin: 0; font-size: .93rem; line-height: 1.55; }
+      .pergunta {
+        border: 1px solid var(--gold); border-radius: 10px; padding: .8rem .9rem;
+        background: color-mix(in srgb, var(--gold) 9%, transparent);
+      }
+      .pergunta h3 { color: var(--gold); }
+      .pergunta p { font-family: "Cormorant Garamond", serif; font-size: 1.18rem; font-weight: 600; line-height: 1.35; }
+      .back-foot {
+        padding: .55rem 1rem; text-align: center; font-size: .8rem; font-style: italic;
+        color: var(--muted); border-top: 1px solid var(--panel-edge);
+      }
+
+      [hidden] { display: none !important; }
+
+      /* ---------- Modos e Três Tempos ---------- */
+      .mode-bar {
+        display: flex; flex-wrap: wrap; gap: .55rem; justify-content: center;
+        margin: 1rem auto .2rem;
+      }
+      .mode-btn {
+        font-family: "Cormorant Garamond", serif; font-size: 1.08rem; font-weight: 700;
+        letter-spacing: .05em; cursor: pointer; padding: .5rem 1.15rem;
+        color: var(--muted); background: var(--panel);
+        border: 1px solid var(--panel-edge); border-radius: 999px;
+        transition: border-color .12s ease, color .12s ease, background .12s ease;
+      }
+      .mode-btn:hover { border-color: var(--gold); color: var(--ink); }
+      .mode-btn[aria-pressed="true"] {
+        color: #17130a; border-color: #7c5f14;
+        background: linear-gradient(180deg, #ecd27c, #c9a227 55%, #a37f1c);
+        box-shadow: 0 4px 12px var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+      }
+      .spread-head { text-align: center; max-width: 620px; margin: 1.2rem auto 0; }
+      .spread-head h2 {
+        font-family: "Cormorant Garamond", serif; font-weight: 700;
+        font-size: clamp(1.6rem, 4.5vw, 2.1rem); margin: 0; line-height: 1.1;
+      }
+      .spread-head p { color: var(--muted); line-height: 1.55; margin: .55rem 0 0; font-size: .98rem; }
+      .spread-btn { max-width: 340px; margin-left: auto; margin-right: auto; display: block; }
+      .spread-grid {
+        display: grid; gap: 2rem; justify-items: center; margin-top: 1.8rem;
+      }
+      @media (min-width: 820px) {
+        .spread-grid { grid-template-columns: repeat(3, 1fr); align-items: start; }
+      }
+      .spread-slot { width: 100%; display: flex; flex-direction: column; align-items: center; }
+      .slot-label { text-align: center; margin-bottom: .75rem; }
+      .slot-label .pos {
+        font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.5rem;
+        letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0; line-height: 1.1;
+      }
+      .slot-label .pos-meaning { margin: .3rem auto 0; color: var(--muted); font-size: .9rem; line-height: 1.45; max-width: 17rem; }
+      .slot-label .num-badge {
+        display: inline-block; margin-top: .5rem; padding: .18rem .7rem; border-radius: 999px;
+        border: 1px solid var(--panel-edge); background: var(--panel);
+        font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: .95rem; color: var(--gold);
+        min-width: 5.5rem;
+      }
+      .spread-grid .card-scene { width: min(80vw, 300px); }
+      .pos-banner {
+        border: 1px solid var(--gold); border-radius: 10px; padding: .65rem .85rem; margin-bottom: .85rem;
+        background: color-mix(in srgb, var(--gold) 9%, transparent);
+      }
+      .pos-banner .pos-name {
+        font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.05rem;
+        letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0;
+      }
+      .pos-banner .pos-desc { margin: .2rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+      .sec.conselho {
+        border: 1px solid var(--gold); border-radius: 10px; padding: .8rem .9rem;
+        background: var(--panel);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+      .sec.conselho p { font-size: .97rem; line-height: 1.6; }
+
+      footer {
+        margin-top: 2.6rem; text-align: center; color: var(--muted);
+      }
+      footer .frase {
+        font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+        font-size: 1.3rem; color: var(--gold); margin: 0 0 .4rem;
+      }
+      footer p { margin: 0; font-size: .88rem; line-height: 1.55; max-width: 36rem; margin-inline: auto; }
+
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .die-wrap.rolling, .die-wrap.settled, .tarot-card.dealing .card-inner { animation: none; }
+        .card-inner { transition: transform .2s ease; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="dateline" id="dateline"></p>
+        <h1>D12 do <span class="gold">Castelo</span></h1>
+        <p class="sub">Doze arcanos, doze cômodos, um dado. Tire a carta do dia ou faça a tiragem dos Três Tempos — passado, presente e futuro — e toque em cada carta para virar o verso e ler o conselho dela naquela posição.</p>
+        <div class="rule" aria-hidden="true"><span>✦</span></div>
+      </header>
+
+      <div class="mode-bar" role="group" aria-label="Modo de tiragem">
+        <button class="mode-btn" id="modeSingle" type="button" aria-pressed="true">Carta do dia · D12</button>
+        <button class="mode-btn" id="modeSpread" type="button" aria-pressed="false">Três Tempos · Passado, Presente e Futuro</button>
+      </div>
+
+      <main class="stage" id="singleView">
+        <section class="dice-col" aria-label="O dado">
+          <div class="die-stage">
+            <div class="die-wrap" id="dieWrap" aria-hidden="true">
+              <svg viewBox="0 0 200 200" width="218" height="218" role="img" aria-label="Dado de doze lados">
+                <defs>
+                  <linearGradient id="dieGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--die-a)" />
+                    <stop offset="1" stop-color="var(--die-b)" />
+                  </linearGradient>
+                </defs>
+                <polygon points="100,5 155.9,23.2 190.2,70.6 190.2,129.4 155.9,176.8 100,195 44.1,176.8 9.8,129.4 9.8,70.6 44.1,23.2"
+                         fill="url(#dieGrad)" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" />
+                <polygon points="44.1,23.2 100,5 155.9,23.2 131.7,56.3 68.3,56.3"
+                         fill="#ffffff" opacity="0.07" />
+                <polygon points="131.7,56.3 151.4,116.7 100,154 48.6,116.7 68.3,56.3"
+                         fill="var(--gold)" opacity="0.10" stroke="var(--gold)" stroke-width="1.6" stroke-linejoin="round" />
+                <g stroke="var(--gold)" stroke-width="1.4" opacity="0.75">
+                  <line x1="68.3" y1="56.3" x2="44.1" y2="23.2" />
+                  <line x1="131.7" y1="56.3" x2="155.9" y2="23.2" />
+                  <line x1="151.4" y1="116.7" x2="190.2" y2="129.4" />
+                  <line x1="100" y1="154" x2="100" y2="195" />
+                  <line x1="48.6" y1="116.7" x2="9.8" y2="129.4" />
+                </g>
+                <text id="dieNumber" x="100" y="118" text-anchor="middle"
+                      font-family="Cormorant Garamond, serif" font-weight="700" font-size="52"
+                      fill="var(--die-num)">12</text>
+              </svg>
+            </div>
+          </div>
+          <p class="die-face-label" id="dieLabel">O dado aguarda a sua mão.</p>
+          <button class="roll-btn" id="rollBtn" type="button">Rolar o D12</button>
+          <p class="dice-note">Cada face do dado é um arcano, de I a XII. O que sair é o morador do castelo que te recebe hoje — com a luz, a sombra e a pergunta dele.</p>
+
+          <div class="history">
+            <h2>Cartas desta sessão</h2>
+            <div class="history-list" id="historyList">
+              <span class="history-empty">Nenhuma carta tirada ainda.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card-col" aria-label="A carta">
+          <p class="card-hint" id="cardHint">A carta aparece aqui depois da rolagem.</p>
+          <div class="card-scene">
+            <button class="tarot-card" id="tarotCard" type="button" aria-label="Carta do tarot de arquétipos. Role o dado para tirar uma carta." disabled>
+              <span class="card-inner" id="cardInner">
+                <span class="face front" id="cardFront">
+                  <span class="face cardback" style="position:absolute;inset:0;">
+                    <span class="frame"></span>
+                    <svg class="glyph" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+                      <path d="M4 21V10l2 0V6h2v3h2V5h4v4h2V6h2v4l2 0v11h-6v-5a2 2 0 0 0-4 0v5H4z" stroke-linejoin="round"/>
+                    </svg>
+                    <p>O castelo está<br />de portas fechadas</p>
+                    <small>role o D12 para abrir uma</small>
+                  </span>
+                </span>
+                <span class="face back" id="cardBack" aria-hidden="true">
+                  <span class="back-scroll" id="backScroll"></span>
+                  <span class="back-foot">Toque na carta para voltar à frente</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <section id="spreadView" hidden aria-label="Tiragem dos Três Tempos">
+        <div class="spread-head">
+          <h2>Passado, Presente e Futuro</h2>
+          <p>O D12 gira três vezes, sem repetir carta: um morador para cada tempo. O passado mostra a raiz, o presente mostra quem está de plantão, e o futuro aponta a tendência — não uma sentença. Toque em cada carta para virar o verso e ler o conselho dela naquela posição.</p>
+        </div>
+        <button class="roll-btn spread-btn" id="spreadBtn" type="button">Tirar os Três Tempos</button>
+        <div class="spread-grid" id="spreadGrid"></div>
+      </section>
+
+      <footer>
+        <p class="frase">“Prefiro queimar a ser apagado.”</p>
+        <p>Não é adivinhação: a carta mostra qual parte de você está de plantão hoje, o que ela tem de melhor e onde ela costuma tropeçar. A carta só vale se virar uma ação concreta antes do fim do dia.</p>
+      </footer>
+    </div>
+
+    <p class="sr-only" role="status" id="announcer"></p>
+
+    <script>
+      var CARTAS = [
+        {
+          n: 1, roman: "I", nome: "O Explorador", figura: "Indiana Jones",
+          localCurto: "A entrada do castelo · X · Malkuth",
+          local: "A entrada do castelo — o portão de pedra entre raízes grossas (X · Malkuth, a base, onde o caminho começa no chão)",
+          img: "assets/carta-01-o-explorador.webp",
+          alt: "Arte da carta O Explorador: um viajante de chapéu e mochila diante do portão de pedra do castelo, entre raízes grossas, com uma ampulheta no chão",
+          luz: "Curiosidade com corpo. O Explorador não aprende sobre a vida: vai lá, mete a mão na poeira, lê a fonte primária, testa com as próprias mãos. Quando ele está bem, nenhum assunto é “chato demais” — tudo vira território. Ele entrega começo: é a energia que tira qualquer projeto da gaveta e põe o pé na estrada.",
+          sombra: "A inquietação que foge disfarçada de busca: trocar de templo toda hora para não precisar cavar fundo em nenhum, confundir novidade com profundidade. No limite, vira o turista da própria vida — coleciona inícios, não termina nada, e chama a fuga de liberdade.",
+          caracteristicas: "Fareja o documento original, o lugar real, a versão sem edição; aprende fazendo e errando rápido; tem prazer físico em descobrir; perde a paciência com teoria que nunca tocou o chão.",
+          potenciais: "Trabalhado, o Explorador vira o pesquisador completo: quem vai à fonte E fica até o fim da escavação. Ele desbloqueia repertório vivo — o tipo de saber que não está em resumo nenhum, só em quem esteve lá.",
+          uso: "Invoque quando um projeto, estudo ou ideia estiver só no papel e precisar de primeiro passo real.",
+          pergunta: "O que eu estou tentando entender de longe que eu só vou entender indo lá?"
+        },
+        {
+          n: 2, roman: "II", nome: "O Professor", figura: "John Keating (Sociedade dos Poetas Mortos)",
+          localCurto: "A última torre · I · Kether",
+          local: "A última torre do castelo, a que toca a lua crescente (I · Kether, o ponto mais alto — a sala de aula redonda no topo)",
+          img: "assets/carta-02-o-professor.webp",
+          alt: "Arte da carta O Professor: uma sala de aula redonda no topo da torre mais alta do castelo, sob a lua crescente",
+          luz: "Ensinar formando gente. O Professor não entrega conteúdo: desperta. Quando está bem, a palavra dele acende alguma coisa no outro que continua acesa depois que ele sai da sala. Ele entrega sentido — é a prova viva de que o trabalho diário pode ser vocação e não só função.",
+          sombra: "O salvador: confundir despertar o outro com precisar ser amado por ele, carregar aluno como causa pessoal, não saber ir embora da sala. No limite, o Professor vira refém da própria missão — dá tudo, não descansa, e chama o esgotamento de dedicação.",
+          caracteristicas: "Prepara a aula como quem prepara um ritual; lembra o nome, a história e o ponto fraco de cada um; se emociona de verdade quando alguém “pega”; os alunos o escolhem — padrinho, referência, porto.",
+          potenciais: "Trabalhado, ele vira o mestre que forma mestres: multiplica sem se gastar até o fim. Desbloqueia legado — aquilo que continua trabalhando nos outros quando ele nem está presente.",
+          uso: "Invoque antes de ensinar, apresentar ou falar com alguém que você quer alcançar de verdade.",
+          pergunta: "Hoje eu estou ensinando para cumprir o programa ou para acender alguém?"
+        },
+        {
+          n: 3, roman: "III", nome: "O Negociador", figura: "Tyrion Lannister (Game of Thrones)",
+          localCurto: "A janela inferior esquerda · VIII · Hod",
+          local: "A sala da janela inferior esquerda do castelo (VIII · Hod, a esfera do intelecto e da palavra)",
+          img: "assets/carta-03-o-negociador.webp",
+          alt: "Arte da carta O Negociador: uma sala de pedra com janela, mesa e livros, o cômodo da palavra e do intelecto no castelo",
+          luz: "A palavra como instrumento de precisão. O Negociador lê pessoas como quem lê fontes: pelo que escondem, não pelo que mostram. Quando está bem, desarma conflitos sem levantar a voz, acha a saída onde todo mundo só via parede e usa o humor como bisturi, não como escudo.",
+          sombra: "O veneno na diplomacia: ironia que vira cinismo, leitura de gente que vira manipulação, e a mania de ganhar a conversa perdendo a relação. No limite, ele vence todos os argumentos e fica sozinho na sala — certo, e vazio.",
+          caracteristicas: "Pensa três jogadas à frente numa conversa comum; sabe exatamente que frase corta e qual costura; subestimado pelos “grandes”, sobrevive pela inteligência; usa o riso para dizer o que ninguém teria coragem de dizer sério.",
+          potenciais: "Trabalhado, vira o diplomata inteiro: firme sem ser duro, esperto sem ser sujo. Desbloqueia alianças improváveis e a capacidade rara de discordar sem romper — brigar de brincadeira, e de verdade, sem perder o vínculo.",
+          uso: "Invoque antes de uma conversa difícil, uma negociação ou um conflito que precisa de cabeça fria.",
+          pergunta: "Eu quero resolver isso ou quero ganhar isso — e qual é a diferença aqui?"
+        },
+        {
+          n: 4, roman: "IV", nome: "O Guardião do Subsolo", figura: "John Constantine",
+          localCurto: "O porão do castelo · IX · Yesod",
+          local: "O porão do castelo, a base sob a escada (IX · Yesod, o fundamento — onde ficam as larvas, as raízes e o que sustenta tudo)",
+          img: "assets/carta-04-o-guardiao-do-subsolo.webp",
+          alt: "Arte da carta O Guardião do Subsolo: o porão de pedra do castelo, sob a escada, entre raízes e velas",
+          luz: "Encarar a sombra sem fantasia de pureza. O Guardião desce onde os outros não entram: nomeia o podre, o medo, o desejo feio, e negocia com ele em vez de fingir que não existe. Quando está bem, nada dentro dele é território proibido — e por isso nada o comanda do escuro.",
+          sombra: "Morar no porão: fazer da descida um endereço, cultivar o próprio demônio como identidade, usar “eu sou assim mesmo” como contrato. No limite, o Guardião vira cúmplice do que devia vigiar — e o subsolo, que era posto de trabalho, vira desculpa para não subir.",
+          caracteristicas: "Não se assusta com o lado feio das pessoas nem com o próprio; tem humor sombrio nos piores momentos; sabe a diferença entre visitar a sombra e ser visitado por ela; volta de cada descida com uma informação, não com uma ferida aberta.",
+          potenciais: "Trabalhado, ele vira o alquimista do nigredo: transforma paralisia, podridão e lixo interno em material de obra. Desbloqueia a integração — a sombra deixa de sabotar por baixo e passa a trabalhar a favor, como força vigiada.",
+          uso: "Invoque quando algo em você estiver apodrecendo em silêncio e precisar ser olhado de frente.",
+          pergunta: "O que eu estou evitando olhar que já está me comandando do escuro?"
+        },
+        {
+          n: 5, roman: "V", nome: "O Sonhador", figura: "Morpheus (Sandman)",
+          localCurto: "A torre alta esquerda · III · Binah",
+          local: "A torre alta esquerda do castelo (III · Binah, a torre do entendimento profundo e dos sonhos)",
+          img: "assets/carta-05-o-sonhador.webp",
+          alt: "Arte da carta O Sonhador: a torre alta esquerda do castelo, reino de sonhos, corvos e símbolos sob o céu noturno",
+          luz: "A vida interior como reino. O Sonhador lê o mundo por mito, símbolo e imagem — onde os outros veem fato, ele vê sentido. Quando está bem, é ele quem dá profundidade a tudo: transforma experiência em narrativa, dor em mapa, e mantém aberto o castelo inteiro de cômodos por dentro.",
+          sombra: "O rei preso no próprio reino: viver mais no símbolo do que na vida, interpretar tudo e sentir pouco, usar o mito como vidro fumê. No limite, o Sonhador vira espectador da própria história — entende todos os arquétipos e não atravessa nenhum.",
+          caracteristicas: "Sonha acordado com método; reconhece padrões simbólicos em música, imagem e coincidência; precisa de solidão fértil, não de plateia; guarda um mundo interno organizado, com cômodos, corredores e chaves.",
+          potenciais: "Trabalhado, ele vira o contador da própria mitologia: alguém cuja vida interior alimenta a exterior em vez de substituí-la. Desbloqueia visão de longo prazo — enxergar onde a própria história está indo antes de ela chegar lá.",
+          uso: "Invoque quando a vida estiver rasa, literal demais, e você precisar recuperar o fio simbólico das coisas.",
+          pergunta: "Que imagem ou sonho recente está tentando me dizer alguma coisa que eu ainda não escutei?"
+        },
+        {
+          n: 6, roman: "VI", nome: "O Observador", figura: "Rust Cohle (True Detective)",
+          localCurto: "A torre alta direita · II · Chokmah",
+          local: "A torre alta direita do castelo (II · Chokmah, o mirante da sabedoria — de onde se vê o horizonte inteiro)",
+          img: "assets/carta-06-o-observador.webp",
+          alt: "Arte da carta O Observador: o mirante da torre alta direita do castelo, de onde se vê o horizonte inteiro",
+          luz: "Ver o padrão e o abismo sem piscar. O Observador enxerga a estrutura por trás da cena: a espiral que se repete, a mentira bem contada, o ciclo que todo mundo chama de azar. Quando está bem, a distância dele é lúcida, não fria — ele vê longe justamente porque não se mistura com a neblina.",
+          sombra: "A lucidez que apodrece em desprezo: concluir que, se tudo é padrão, nada vale a pena; transformar pessimismo em identidade e inteligência em licença para não se envolver. No limite, o Observador acerta todos os diagnósticos e não salva ninguém, nem a si.",
+          caracteristicas: "Numa conversa comum, solta uma tese sobre o abismo; percebe a repetição antes de todo mundo; fica quieto observando muito mais do que fala; tem uma relação desconfiada com consolo barato.",
+          potenciais: "Trabalhado, ele vira o vigia sábio: usa a visão do padrão para interromper o ciclo, não para amaldiçoá-lo. Desbloqueia estratégia — escolher onde entrar e onde não entrar, com os olhos abertos e o coração ainda funcionando.",
+          uso: "Invoque quando uma situação se repetir pela terceira vez e você precisar enxergar o padrão, não o episódio.",
+          pergunta: "O que aqui é fato novo e o que é só a espiral de sempre girando outra vez?"
+        },
+        {
+          n: 7, roman: "VII", nome: "O Peregrino", figura: "Eddie Vedder (Pearl Jam / Into the Wild)",
+          localCurto: "A janela inferior direita · VII · Netzach",
+          local: "A sala da janela inferior direita do castelo (VII · Netzach, a esfera da perseverança — a janela de onde se vê a estrada)",
+          img: "assets/carta-07-o-peregrino.webp",
+          alt: "Arte da carta O Peregrino: um viajante com violão junto à janela do castelo de onde se vê a estrada",
+          luz: "A voz que atravessa. O Peregrino canta como quem procura um lugar no mundo: estrada e interior ao mesmo tempo, intensidade contida que não precisa gritar para ser funda. Quando está bem, ele sustenta a travessia — continua andando com integridade, sem vender a alma no caminho nem endurecer o coração.",
+          sombra: "A romantização da fuga: confundir ir embora com ir ao encontro, fazer da estrada um jeito bonito de não criar raiz em nada nem ninguém. No limite, o Peregrino atravessa tudo e não chega a lugar nenhum — porque o lugar que ele procurava fora era um acerto de contas dentro.",
+          caracteristicas: "Fala pouco e canta fundo; tem uma ética silenciosa, difícil de corromper; processa a vida andando, dirigindo, ouvindo o vento; carrega as pessoas dele por dentro, mesmo de longe.",
+          potenciais: "Trabalhado, ele vira o homem da travessia completa: sai, atravessa e VOLTA — trazendo o que aprendeu para dentro da vida real. Desbloqueia pertencimento sem prisão: um lugar no mundo que é escolha renovada, não jaula nem exílio.",
+          uso: "Invoque nos dias de transição, quando você estiver entre um lugar e outro — por fora ou por dentro.",
+          pergunta: "Eu estou atravessando em direção a alguma coisa, ou só me afastando de outra?"
+        },
+        {
+          n: 8, roman: "VIII", nome: "A Voz", figura: "Chris Cornell (Soundgarden / Audioslave)",
+          localCurto: "O cômodo oculto · Daath",
+          local: "O cômodo oculto do castelo, sem marca na porta (Daath, o cômodo que não aparece no mapa — de onde a voz sai sem se ver a fonte)",
+          img: "assets/carta-08-a-voz.webp",
+          alt: "Arte da carta A Voz: um cantor com violão e microfone no cômodo oculto do castelo, sob um feixe de luz que entra pela pedra quebrada",
+          luz: "Criar e cantar a própria sombra com beleza. A Voz pega o material mais pesado — luto, lama, medo, vergonha — e devolve em forma de música que outras pessoas conseguem respirar junto. Quando está bem, nada do que ele sente é desperdiçado: tudo vira matéria de criação.",
+          sombra: "O poço que vira estética: começar a precisar da dor para criar, tratar o próprio sofrimento como mina que não pode fechar. No limite, A Voz confunde intensidade com verdade e passa a desconfiar de qualquer alegria simples, como se paz fosse traição à arte.",
+          caracteristicas: "Vai do sussurro ao grito sem perder a poesia; escreve imagem cósmica no meio do peso; corta o supérfluo até sobrar a frase simples que fica; testa a letra no corpo, cantando, não só no papel.",
+          potenciais: "Trabalhada, A Voz vira legado sonoro: um repertório que continua dizendo por ele quando ele não estiver. Desbloqueia a transmutação completa — o nigredo virando obra, a lama podre virando canção que fica de pé sozinha.",
+          uso: "Invoque quando um sentimento pesado estiver pedindo forma — antes de ele virar sintoma, vire arte.",
+          pergunta: "O que eu estou sentindo hoje que ainda não virou frase, imagem ou som?"
+        },
+        {
+          n: 9, roman: "IX", nome: "O Poeta Fúnebre", figura: "Nick Cave",
+          localCurto: "A torre esquerda · V · Geburah",
+          local: "A torre esquerda do castelo (V · Geburah, a torre severa — a capela de pedra onde se escreve sobre morte e Deus)",
+          img: "assets/carta-09-o-poeta-funebre.webp",
+          alt: "Arte da carta O Poeta Fúnebre: a capela de pedra da torre esquerda do castelo, onde se escreve sobre morte e Deus",
+          luz: "Elegância sombria com teologia própria. O Poeta Fúnebre trata Deus, morte e desejo como temas de trabalho, não de medo: escreve sobre o fim sem perder a forma, o terno, a frase exata. Quando está bem, ele dá dignidade ao luto — prova que dá para olhar o pior com beleza e sem mentira.",
+          sombra: "O amor ao próprio abismo bem vestido: transformar melancolia em pose, fazer do luto um figurino e da severidade um tribunal onde ninguém é absolvido, a começar por ele. No limite, o Poeta confunde profundidade com peso e começa a achar leveza suspeita.",
+          caracteristicas: "Escolhe palavras como quem escolhe roupa para um funeral importante; volta sempre aos mesmos três temas — Deus, morte, desejo — cada vez mais fundo; tem humor seco no meio do solene; não suporta sentimentalismo barato.",
+          potenciais: "Trabalhado, ele vira o sacerdote laico da própria história: alguém capaz de enterrar o que acabou com ritual e seguir. Desbloqueia o fim bem feito — encerrar ciclos, versões e fases sem apodrecer segurando o corpo.",
+          uso: "Invoque quando algo precisar ser enterrado com dignidade: uma fase, uma versão sua, um plano que morreu.",
+          pergunta: "O que já acabou na minha vida e eu ainda não fiz o funeral?"
+        },
+        {
+          n: 10, roman: "X", nome: "O Maluco Beleza", figura: "Raul Seixas",
+          localCurto: "A torre direita · IV · Chesed",
+          local: "A torre direita do castelo (IV · Chesed, a torre ampla e generosa — o salão que vira palco)",
+          img: "assets/carta-10-o-maluco-beleza.webp",
+          alt: "Arte da carta O Maluco Beleza: o salão amplo da torre direita do castelo, que vira palco",
+          luz: "O oculto traduzido para o povo. O Maluco Beleza pega o símbolo mais denso — Crowley, alquimia, o fim do mundo — e devolve em refrão que qualquer um canta no bar. Quando está bem, ele é a ponte: profundidade sem pedantismo, provocação com lucidez, aula disfarçada de show.",
+          sombra: "A provocação que perde o fio: chocar pelo choque, virar personagem de si mesmo, deixar a plateia com a loucura e perder a beleza. No limite, o Maluco vira caricatura do que pregava — todo mundo lembra do grito, ninguém lembra da ideia.",
+          caracteristicas: "Mistura erudição com rua sem pedir licença; ri enquanto fala a coisa mais séria da conversa; tem um “eu devia estar contente” permanente com o mundo oficial; ensina sem ninguém perceber que é aula.",
+          potenciais: "Trabalhado, ele vira o tradutor completo: alguém que leva o subsolo para a superfície sem diluir nada. Desbloqueia alcance — a sua profundidade deixa de ser só sua e vira ferramenta na mão de quem nunca leria um tratado.",
+          uso: "Invoque quando você precisar dizer uma verdade densa para gente que não tem obrigação de te escutar.",
+          pergunta: "Como eu digo isso de um jeito que a pessoa cante junto, em vez de fechar a porta?"
+        },
+        {
+          n: 11, roman: "XI", nome: "O Artesão", figura: "Vênus em Virgem — o cuidado que se prova na utilidade",
+          localCurto: "A oficina sob a escadaria",
+          local: "A oficina sob a escadaria principal do castelo (fora das sephiroth — o cômodo de trabalho que sustenta o castelo inteiro sem aparecer nas torres)",
+          img: "assets/carta-11-o-artesao.webp",
+          alt: "Arte da carta O Artesão: a oficina sob a escadaria principal do castelo, com ferramentas e trabalho bem feito",
+          luz: "Cuidado que se prova na utilidade. O Artesão ama fazendo bem feito: o detalhe certo, a ferramenta limpa, a página diagramada como deve ser. Quando está bem, o capricho dele é uma forma de carinho — quem recebe o trabalho dele sente que foi levado a sério.",
+          sombra: "O capricho que vira tribunal: perfeccionismo que não entrega, revisão infinita, o erro pequeno apagando o acerto grande. No limite, o Artesão vira fiscal da própria obra — nada está bom, nada pode sair, e o cuidado, que era amor, vira cobrança.",
+          caracteristicas: "Enxerga o desalinhado de longe; prefere refazer a remendar; tem prazer no acabamento que ninguém vai notar, mas ele sabe; organiza as ferramentas antes de começar e a cabeça junto.",
+          potenciais: "Trabalhado, ele vira o mestre de ofício: padrão alto COM entrega, qualidade que chega na mão de quem precisa. Desbloqueia obra vendável, apresentável, durável — o degrau entre “feito com carinho” e “feito para ficar”.",
+          uso: "Invoque na hora do acabamento: revisar, diagramar, fechar e entregar sem deixar o perfeito matar o pronto.",
+          pergunta: "O que aqui é capricho que serve, e o que já virou medo de entregar?"
+        },
+        {
+          n: 12, roman: "XII", nome: "O Parceiro", figura: "Marte e Júpiter em Libra na casa 7 — a relação como espelho e construção",
+          localCurto: "O salão da janela central · VI · Tiphereth",
+          local: "O salão da janela central do castelo, a maior e a mais acesa (VI · Tiphereth, o coração do castelo — onde a balança fica equilibrada)",
+          img: "assets/carta-12-o-parceiro.webp",
+          alt: "Arte da carta O Parceiro: o salão da janela central do castelo, a maior e a mais acesa, o coração do castelo",
+          luz: "A relação como espelho e construção. O Parceiro se descobre no outro: é na parceria — amor, amizade, sociedade, turma — que ele mede quem é e quem está virando. Quando está bem, a presença dele equilibra a balança: lealdade sem sufoco, entrega sem se apagar, briga que resolve em vez de romper.",
+          sombra: "O espelho que vira prisão: medir o próprio valor pelo olhar do outro, ceder demais para manter a paz e depois cobrar com juros, ou confundir intensidade com vínculo. No limite, o Parceiro some dentro da relação — e um dia acorda sem saber onde ele termina e o outro começa.",
+          caracteristicas: "Funciona melhor em dupla do que sozinho, e sabe disso; tem radar fino para o clima emocional de qualquer relação; leal até o fim com os poucos que escolhe; briga de brincadeira como linguagem de afeto.",
+          potenciais: "Trabalhado, ele vira o homem da aliança inteira: capaz de estar junto sem se perder e de ficar sem fugir. Desbloqueia a forma mais rara de força — a que se constrói a dois, sem ninguém precisar diminuir para caber.",
+          uso: "Invoque quando uma relação importante pedir presença de verdade: ouvir, ficar, construir — sem se apagar.",
+          pergunta: "Nessa relação, eu estou presente inteiro ou estou negociando pedaços meus para manter a paz?"
+        }
+      ];
+
+      var POSICOES = [
+        { key: "passado", nome: "Passado", significado: "A raiz da situação: o que te trouxe até aqui e ainda ecoa." },
+        { key: "presente", nome: "Presente", significado: "Onde você está agora: a energia de plantão e o gesto pedido hoje." },
+        { key: "futuro", nome: "Futuro", significado: "Para onde o caminho aponta se o conselho for escutado — tendência, não sentença." }
+      ];
+
+      /* Conselho de cada carta em cada posição, na mesma ordem de CARTAS */
+      var CONSELHOS = [
+        { /* I · O Explorador */
+          passado: "O que você já explorou te trouxe até aqui — não despreze a trilha só porque ela não virou destino. Honre o caminho, guarde o mapa e largue a culpa de não ter ficado.",
+          presente: "Pare de pesquisar e dê o primeiro passo hoje. Uma visita, uma página lida na fonte, um teste com as próprias mãos vale mais que outra semana de plano bonito.",
+          futuro: "Um território novo vai se abrir — vá, mas dessa vez fique até o fim da escavação. O tesouro que vem não é a novidade: é a profundidade."
+        },
+        { /* II · O Professor */
+          passado: "Alguém te acendeu um dia — ou você acendeu alguém e nem mediu o tamanho disso. É dessa chama que você vive hoje: reconheça a origem antes de cobrar o presente.",
+          presente: "Ensine como quem acende, não como quem cumpre. Hoje uma frase sua pode mudar o rumo de alguém: escolha-a com cuidado — e sem se fazer de salvador de ninguém.",
+          futuro: "Prepare-se para formar quem um dia te substitui. O que vem pede legado, não palco: ensine de um jeito que continue funcionando quando você sair da sala."
+        },
+        { /* III · O Negociador */
+          passado: "Você já venceu conversas que pareciam perdidas usando a cabeça, não a força. Lembre exatamente como fez: é esse repertório que a situação de agora está pedindo.",
+          presente: "Escute pelo que a pessoa esconde, não pelo que ela mostra. Hoje a saída não é ganhar o argumento — é achar a frase que costura sem humilhar ninguém.",
+          futuro: "Uma conversa difícil está a caminho. Guarde calma e informação desde já: quem chega preparado negocia; quem chega reativo, só briga."
+        },
+        { /* IV · O Guardião do Subsolo */
+          passado: "Aquilo que você enterrou sem olhar não desapareceu — virou fundamento torto. Não é culpa, é aviso: a base pede revisão, não remorso.",
+          presente: "Desça hoje, mas com hora para voltar. Nomeie o que está apodrecendo em silêncio e traga uma informação para cima — não uma ferida aberta.",
+          futuro: "Uma sombra antiga vai pedir passagem de novo. Não tema nem obedeça: receba na porta, escute o recado e devolva-a ao lugar dela — vigiada, nunca dona."
+        },
+        { /* V · O Sonhador */
+          passado: "Um sonho, uma imagem ou um símbolo antigo ainda está trabalhando em você. Volte a ele sem pressa: o recado daquela época só faz sentido completo agora.",
+          presente: "Sua vida interior está pedindo tempo, não plateia. Reserve solidão fértil hoje e escute o que o símbolo quer dizer antes de decidir qualquer coisa por fora.",
+          futuro: "Confie no fio que você ainda não vê inteiro. O que vem se organiza primeiro por dentro — quem mantém o reino interno em ordem reconhece a porta quando ela abrir."
+        },
+        { /* VI · O Observador */
+          passado: "Você já viu esse padrão antes — e da última vez pagou caro para aprender. Não trate a repetição como azar: é a espiral pedindo uma decisão diferente.",
+          presente: "Use a lucidez para interromper o ciclo, não para amaldiçoá-lo. Enxergar longe hoje só vale se virar uma escolha concreta: onde entrar e onde não entrar.",
+          futuro: "De longe já dá para ver a próxima volta da espiral. Prepare a saída agora, com calma: o vigia que se antecipa não precisa correr depois."
+        },
+        { /* VII · O Peregrino */
+          passado: "A estrada que você já andou te deu integridade, não respostas prontas. Não desfaça a travessia só porque o destino mudou de nome no meio do caminho.",
+          presente: "Pergunte-se no meio da rota: estou indo em direção a alguma coisa ou só me afastando de outra? Ajuste hoje, nem que o ajuste seja só por dentro.",
+          futuro: "Uma transição vem aí — atravesse inteira e volte com o que aprender. O que se anuncia não é fuga: é pertencimento escolhido, sem jaula e sem exílio."
+        },
+        { /* VIII · A Voz */
+          passado: "Muito do que você sentiu já virou obra — e o que não virou ainda pesa. Olhe para trás sem romantizar a dor: ela foi matéria, nunca foi dona de você.",
+          presente: "Antes de virar sintoma, vire frase, imagem ou som. Pegue o sentimento mais pesado de hoje e dê forma a ele, nem que seja numa página que ninguém vai ler.",
+          futuro: "Guarde fôlego e repertório: uma fase forte de criação se aproxima. Quem cuida da voz agora, sem forçar o poço, canta longe depois."
+        },
+        { /* IX · O Poeta Fúnebre */
+          passado: "Algo já acabou faz tempo e o funeral nunca foi feito — por isso ainda ocupa um cômodo inteiro. Nomear o fim é o primeiro rito, e ele está atrasado.",
+          presente: "Enterre com dignidade o que morreu: uma fase, uma versão sua, um plano. Ritual simples, palavra exata, sem sentimentalismo — depois, silêncio e porta fechada.",
+          futuro: "Um encerramento se anuncia, e ele vem para libertar espaço, não para punir. Prepare o adeus desde já: quem faz o fim bem feito começa o próximo ciclo leve."
+        },
+        { /* X · O Maluco Beleza */
+          passado: "Você já traduziu coisa densa em linguagem que todo mundo entendeu — e funcionou. É esse talento, não a provocação, que a sua história está cobrando de novo.",
+          presente: "Diga a verdade de hoje de um jeito que a pessoa cante junto. Se a plateia só lembrar do grito, a ideia se perdeu: ajuste a forma sem diluir o conteúdo.",
+          futuro: "Vai surgir uma chance de levar o subsolo à superfície em escala maior. Prepare a ponte agora: profundidade pronta para ser entendida por quem nunca leria o tratado."
+        },
+        { /* XI · O Artesão */
+          passado: "O padrão que você construiu refazendo e cuidando é o que sustenta sua reputação hoje. Não confunda a cobrança atual com fracasso do caminho: ele foi bem feito.",
+          presente: "Separe o capricho que serve do medo de entregar. Hoje, termine e entregue: qualidade que não chega à mão de ninguém é só ensaio.",
+          futuro: "Uma obra maior vai pedir o seu acabamento. Organize as ferramentas desde já — quando a encomenda chegar, o mestre não improvisa o básico."
+        },
+        { /* XII · O Parceiro */
+          passado: "Uma relação te mostrou quem você é — no acerto e no tropeço. Leve o espelho, largue a prisão: o que aquela parceria ensinou já é seu, não precisa ser revivido.",
+          presente: "Esteja inteiro hoje: ouça, fique, construa — sem negociar pedaços seus para manter a paz. Presença de verdade custa menos que a cobrança com juros de depois.",
+          futuro: "Uma aliança importante se desenha. Entre nela de olhos abertos e inteiro: a força que vem é a que se constrói a dois, sem ninguém diminuir para caber."
+        }
+      ];
+
+      (function () {
+        var dieWrap = document.getElementById("dieWrap");
+        var dieNumber = document.getElementById("dieNumber");
+        var dieLabel = document.getElementById("dieLabel");
+        var rollBtn = document.getElementById("rollBtn");
+        var card = document.getElementById("tarotCard");
+        var cardFront = document.getElementById("cardFront");
+        var cardBack = document.getElementById("cardBack");
+        var backScroll = document.getElementById("backScroll");
+        var cardHint = document.getElementById("cardHint");
+        var announcer = document.getElementById("announcer");
+        var historyList = document.getElementById("historyList");
+        var dateline = document.getElementById("dateline");
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var rolling = false;
+        var current = null;
+        var history = [];
+
+        try {
+          var hoje = new Date();
+          var texto = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+          dateline.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+        } catch (e) { dateline.textContent = ""; }
+
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function renderFront(c) {
+          cardFront.innerHTML =
+            '<img src="' + c.img + '" alt="' + esc(c.alt) + '" />' +
+            '<span class="front-bar"><span class="rn">' + c.roman + '</span>' +
+            '<span><span class="nm">' + esc(c.nome) + '</span>' +
+            '<span class="lc">' + esc(c.localCurto) + '</span></span></span>';
+        }
+
+        function backHTML(c, pos) {
+          var conselho = CONSELHOS[c.n - 1][pos ? pos.key : "presente"];
+          var html = "";
+          if (pos) {
+            html += '<div class="pos-banner"><p class="pos-name">' + pos.nome + '</p>' +
+              '<p class="pos-desc">' + esc(pos.significado) + '</p></div>';
+          }
+          html +=
+            '<div class="back-head">' +
+              '<p class="rn-name"><span class="rn">' + c.roman + '</span>' + esc(c.nome) + '</p>' +
+              '<p class="fig">Figura de referência: ' + esc(c.figura) + '</p>' +
+              '<p class="local"><strong>Onde mora:</strong> ' + esc(c.local) + '</p>' +
+            '</div>' +
+            '<div class="sec conselho"><h3>' + (pos ? "Conselho · " + pos.nome : "Conselho de hoje") + '</h3><p>' + esc(conselho) + '</p></div>' +
+            '<div class="sec"><h3>Luz</h3><p>' + esc(c.luz) + '</p></div>' +
+            '<div class="sec"><h3>Sombra</h3><p>' + esc(c.sombra) + '</p></div>' +
+            '<div class="sec"><h3>Características</h3><p>' + esc(c.caracteristicas) + '</p></div>' +
+            '<div class="sec"><h3>Potenciais</h3><p>' + esc(c.potenciais) + '</p></div>' +
+            '<div class="sec"><h3>Uso prático</h3><p>' + esc(c.uso) + '</p></div>' +
+            '<div class="sec pergunta"><h3>Pergunta do dia</h3><p>' + esc(c.pergunta) + '</p></div>';
+          return html;
+        }
+
+        function renderBack(c) {
+          backScroll.innerHTML = backHTML(c, null);
+          backScroll.scrollTop = 0;
+        }
+
+        function showCard(c, announce) {
+          current = c;
+          card.classList.remove("flipped");
+          cardBack.setAttribute("aria-hidden", "true");
+          renderFront(c);
+          renderBack(c);
+          card.disabled = false;
+          card.setAttribute("aria-label", "Carta " + c.roman + ", " + c.nome + ". Toque para virar e ler a divinação do dia.");
+          dieNumber.textContent = c.n;
+          dieLabel.textContent = c.roman + " — " + c.nome;
+          cardHint.textContent = "Toque na carta para virar o verso e ler a divinação do dia, com o conselho de hoje.";
+          if (announce) announcer.textContent = "O D12 caiu em " + c.n + ": " + c.roman + ", " + c.nome + ". Conselho de hoje: " + CONSELHOS[c.n - 1].presente + " " + c.pergunta;
+          card.classList.remove("dealing");
+          void card.offsetWidth;
+          card.classList.add("dealing");
+          setTimeout(function () { card.classList.remove("dealing"); }, 900);
+        }
+
+        function addHistory(c) {
+          history.push(c);
+          if (history.length === 1) historyList.innerHTML = "";
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.innerHTML = '<span class="rn">' + c.roman + '</span>' + esc(c.nome);
+          chip.setAttribute("aria-label", "Rever a carta " + c.roman + ", " + c.nome);
+          chip.addEventListener("click", function () { if (!rolling) { setMode(false); showCard(c, true); } });
+          historyList.appendChild(chip);
+        }
+
+        function roll() {
+          if (rolling) return;
+          rolling = true;
+          rollBtn.disabled = true;
+          rollBtn.textContent = "Rolando…";
+          card.classList.remove("flipped");
+          cardBack.setAttribute("aria-hidden", "true");
+          var result = CARTAS[Math.floor(Math.random() * 12)];
+          var duration = reduceMotion ? 120 : 1750;
+          var cycleMs = reduceMotion ? 60 : 75;
+          dieLabel.textContent = "O dado gira pelo castelo…";
+          dieWrap.classList.remove("settled");
+          dieWrap.classList.remove("rolling");
+          void dieWrap.offsetWidth;
+          dieWrap.classList.add("rolling");
+          var cycle = setInterval(function () {
+            dieNumber.textContent = 1 + Math.floor(Math.random() * 12);
+          }, cycleMs);
+          setTimeout(function () {
+            clearInterval(cycle);
+            dieWrap.classList.remove("rolling");
+            dieWrap.classList.add("settled");
+            showCard(result, true);
+            addHistory(result);
+            rollBtn.disabled = false;
+            rollBtn.textContent = "Rolar de novo";
+            rolling = false;
+          }, duration);
+        }
+
+        rollBtn.addEventListener("click", roll);
+
+        card.addEventListener("click", function () {
+          if (rolling || !current) return;
+          var flipped = card.classList.toggle("flipped");
+          cardBack.setAttribute("aria-hidden", flipped ? "false" : "true");
+          cardHint.textContent = flipped
+            ? "A divinação de " + current.nome + " — role o verso para ler tudo."
+            : "Toque na carta para virar o verso e ler a divinação do dia.";
+          card.setAttribute("aria-label", flipped
+            ? "Verso da carta " + current.roman + ", " + current.nome + ", com a divinação do dia. Toque para voltar à frente da carta."
+            : "Carta " + current.roman + ", " + current.nome + ". Toque para virar e ler a divinação do dia.");
+        });
+
+        /* ---------- Tiragem dos Três Tempos ---------- */
+        var singleView = document.getElementById("singleView");
+        var spreadView = document.getElementById("spreadView");
+        var modeSingle = document.getElementById("modeSingle");
+        var modeSpread = document.getElementById("modeSpread");
+        var spreadBtn = document.getElementById("spreadBtn");
+        var spreadGrid = document.getElementById("spreadGrid");
+        var spreadRolling = false;
+        var spreadSlots = [];
+
+        function frontHTML(c) {
+          return '<img src="' + c.img + '" alt="' + esc(c.alt) + '" />' +
+            '<span class="front-bar"><span class="rn">' + c.roman + '</span>' +
+            '<span><span class="nm">' + esc(c.nome) + '</span>' +
+            '<span class="lc">' + esc(c.localCurto) + '</span></span></span>';
+        }
+
+        function cardbackHTML() {
+          return '<span class="face cardback" style="position:absolute;inset:0;">' +
+            '<span class="frame"></span>' +
+            '<svg class="glyph" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">' +
+            '<path d="M4 21V10l2 0V6h2v3h2V5h4v4h2V6h2v4l2 0v11h-6v-5a2 2 0 0 0-4 0v5H4z" stroke-linejoin="round"/></svg>' +
+            '<p>Aguardando<br />a rolagem</p>' +
+            '<small>o D12 decide quem mora aqui</small></span>';
+        }
+
+        function buildSlot(pos) {
+          var slot = document.createElement("div");
+          slot.className = "spread-slot";
+          slot.innerHTML =
+            '<div class="slot-label"><p class="pos">' + pos.nome + '</p>' +
+            '<p class="pos-meaning">' + esc(pos.significado) + '</p>' +
+            '<span class="num-badge">D12 · —</span></div>' +
+            '<div class="card-scene"><button class="tarot-card" type="button" disabled ' +
+            'aria-label="Posição ' + pos.nome + '. Tire os Três Tempos para revelar a carta.">' +
+            '<span class="card-inner">' +
+            '<span class="face front">' + cardbackHTML() + '</span>' +
+            '<span class="face back" aria-hidden="true"><span class="back-scroll"></span>' +
+            '<span class="back-foot">Toque na carta para voltar à frente</span></span>' +
+            '</span></button></div>';
+          var btn = slot.querySelector(".tarot-card");
+          var back = slot.querySelector(".face.back");
+          btn.addEventListener("click", function () {
+            if (spreadRolling || btn.disabled) return;
+            var flipped = btn.classList.toggle("flipped");
+            back.setAttribute("aria-hidden", flipped ? "false" : "true");
+          });
+          return {
+            pos: pos, el: slot, btn: btn,
+            front: slot.querySelector(".face.front"),
+            scroll: slot.querySelector(".back-scroll"),
+            badge: slot.querySelector(".num-badge"),
+            carta: null
+          };
+        }
+
+        POSICOES.forEach(function (pos) {
+          var s = buildSlot(pos);
+          spreadSlots.push(s);
+          spreadGrid.appendChild(s.el);
+        });
+
+        function revealSlot(s, c) {
+          s.carta = c;
+          s.front.innerHTML = frontHTML(c);
+          s.scroll.innerHTML = backHTML(c, s.pos);
+          s.scroll.scrollTop = 0;
+          s.badge.textContent = "D12 · " + c.roman + " (" + c.n + ")";
+          s.btn.disabled = false;
+          s.btn.setAttribute("aria-label", "Carta do " + s.pos.nome + ": " + c.roman + ", " + c.nome + ". Toque para virar e ler o conselho desta posição.");
+          s.btn.classList.remove("flipped");
+          s.btn.querySelector(".face.back").setAttribute("aria-hidden", "true");
+          s.btn.classList.remove("dealing");
+          void s.btn.offsetWidth;
+          s.btn.classList.add("dealing");
+          setTimeout(function () { s.btn.classList.remove("dealing"); }, 900);
+        }
+
+        function addSpreadHistory(c, pos) {
+          history.push(c);
+          if (history.length === 1 && historyList.querySelector(".history-empty")) historyList.innerHTML = "";
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.innerHTML = '<span class="rn">' + c.roman + '</span>' + esc(c.nome) + ' · ' + pos.nome;
+          chip.setAttribute("aria-label", "Rever a carta " + c.roman + ", " + c.nome + ", tirada no " + pos.nome + " dos Três Tempos");
+          chip.addEventListener("click", function () {
+            setMode(true);
+            if (!spreadRolling) {
+              spreadSlots.forEach(function (s) { if (s.pos === pos) revealSlot(s, c); });
+            }
+          });
+          historyList.appendChild(chip);
+        }
+
+        function rollSpread() {
+          if (spreadRolling) return;
+          spreadRolling = true;
+          spreadBtn.disabled = true;
+          spreadBtn.textContent = "O dado gira três vezes…";
+          var pool = CARTAS.slice();
+          var drawn = [];
+          for (var i = 0; i < 3; i++) {
+            drawn.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+          }
+          spreadSlots.forEach(function (s) {
+            s.btn.classList.remove("flipped");
+            s.btn.querySelector(".face.back").setAttribute("aria-hidden", "true");
+            s.badge.textContent = "D12 · girando…";
+          });
+          var stepMs = reduceMotion ? 200 : 650;
+          drawn.forEach(function (c, idx) {
+            var s = spreadSlots[idx];
+            setTimeout(function () {
+              var cycles = 0;
+              var cycler = setInterval(function () {
+                var temp = CARTAS[Math.floor(Math.random() * 12)];
+                s.badge.textContent = "D12 · " + temp.roman + " (" + temp.n + ")";
+                cycles++;
+                if (cycles > 6) {
+                  clearInterval(cycler);
+                  revealSlot(s, c);
+                  addSpreadHistory(c, s.pos);
+                  if (idx === 2) {
+                    spreadBtn.disabled = false;
+                    spreadBtn.textContent = "Tirar os Três Tempos de novo";
+                    spreadRolling = false;
+                    announcer.textContent = "Três Tempos tirados. Passado: " + drawn[0].roman + ", " + drawn[0].nome + ". Presente: " + drawn[1].roman + ", " + drawn[1].nome + ". Futuro: " + drawn[2].roman + ", " + drawn[2].nome + ". Toque em cada carta para ler o conselho da posição.";
+                  }
+                }
+              }, reduceMotion ? 40 : 80);
+            }, idx * stepMs);
+          });
+        }
+
+        function setMode(spread) {
+          modeSingle.setAttribute("aria-pressed", spread ? "false" : "true");
+          modeSpread.setAttribute("aria-pressed", spread ? "true" : "false");
+          singleView.hidden = spread;
+          spreadView.hidden = !spread;
+          if (spread) spreadView.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }
+
+        modeSingle.addEventListener("click", function () { setMode(false); });
+        modeSpread.addEventListener("click", function () { setMode(true); });
+        spreadBtn.addEventListener("click", rollSpread);
+      })();
+    </script>
+  </body>
+</html>
